@@ -1,0 +1,48 @@
+# 퀀트 모니터링 대시보드 설정
+# 모든 실행 파라미터를 외부화하여 재현성을 확보합니다.
+
+[universe]
+# 기본 유니버스 (config/universe/{default}.json). --universe flag로 재정의 가능.
+default = "sp500"
+min_symbols = 100          # 🔒 하드 제약 — universe.py의 MIN_SYMBOLS와 동일해야 함
+
+[universe.filter]
+min_days = 1260            # 데이터 충분성: 최소 5년(≈1260 거래일)
+min_avg_volume = 1000000   # 유동성: 최근 252일 평균 거래량 하한
+min_price = 5.0            # 페니스톡 배제
+
+[period]
+# IS(In-Sample) / OOS(Out-of-Sample) 분할
+is_start = "2015-01-01"
+is_end = "2022-12-31"      # = split_date, OOS 시작점
+oos_end = "2026-07-15"
+
+[backtest]
+# 기본 거래비용·체결·자금 파라미터. 유니버스 JSON의 execution 블록이 있으면 그것이 우선.
+fee = 0.001               # 편측 수수료 0.1%
+slippage = 0.001          # 편측 슬리피지 0.1% (매수·매도 모두 불리한 방향)
+tax = 0.0025              # 거래세 0.25% (매도 시에만 차감; 시장별로 다름)
+max_fill_ratio = 0.10     # 한 봉 체결 상한 = 체결봉 거래량 × 10%
+initial_capital = 10000000  # 주식 수 기반 회계의 종목별 초기 자본(부분체결이 유의미해지는 규모)
+
+[portfolio]
+# top10 ~ top100, 10개 포트폴리오
+sizes = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+fitness_modes = ["robust", "naive"]   # 두 모드 모두 실행 후 OOS 비교
+
+[validation]
+n_trials = 5000          # 100종목 × 50알고리즘 (다중검정 보정용)
+random_benchmark_trials = 1000
+pbo_splits = 10
+seed = 42                # 재현성
+
+[validation.gates]
+dsr_threshold = 0.95     # G1: Deflated Sharpe > 0.95
+random_pctile = 0.95     # G2: 랜덤 분포 상위 5%
+pbo_threshold = 0.5      # G3: PBO < 0.5
+degradation_threshold = -0.5  # G4: OOS 열화율 > -50%
+
+[data]
+# offline=true 이면 네트워크 없이 결정론적 합성 데이터 사용(테스트/재현용)
+offline = false
+synthetic_seed = 42

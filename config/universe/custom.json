@@ -1,0 +1,18 @@
+{
+  "name": "custom",
+  "description": "사용자 정의 유니버스 템플릿. tickers를 최소 100종목 이상 채우세요 (미만이면 load_universe가 거부).",
+  "source": "user-defined",
+  "as_of": "2026-07-15",
+  "min_symbols": 100,
+  "execution": {
+    "slippage": 0.001,
+    "fee": 0.001,
+    "tax": 0.0025,
+    "max_fill_ratio": 0.10,
+    "initial_capital": 10000000,
+    "_note": "시장에 맞게 tax를 조정하세요 (미국 0, 한국 0.0025)."
+  },
+  "tickers": [
+    "AAPL", "MSFT", "NVDA"
+  ]
+}

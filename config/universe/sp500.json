@@ -1,0 +1,30 @@
+{
+  "name": "sp500-core",
+  "description": "S&P500 대형주 코어 유니버스 (현재 구성종목 기준 — 서바이버십 편향 있음, 연구/교육용)",
+  "source": "wikipedia:List_of_S&P_500_companies",
+  "as_of": "2026-07-15",
+  "min_symbols": 100,
+  "execution": {
+    "slippage": 0.001,
+    "fee": 0.001,
+    "tax": 0.0,
+    "max_fill_ratio": 0.10,
+    "initial_capital": 10000000,
+    "_note": "미국 주식은 증권거래세(transaction tax)가 없어 tax=0. 슬리피지/수수료는 편측 0.1%."
+  },
+  "tickers": [
+    "AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "GOOG", "META", "TSLA", "AVGO", "BRK-B",
+    "JPM", "LLY", "V", "UNH", "XOM", "MA", "COST", "HD", "PG", "JNJ",
+    "WMT", "NFLX", "CRM", "BAC", "ORCL", "ABBV", "CVX", "KO", "MRK", "AMD",
+    "PEP", "ADBE", "WFC", "ACN", "CSCO", "LIN", "TMO", "MCD", "ABT", "DHR",
+    "GE", "INTU", "IBM", "QCOM", "TXN", "CAT", "NOW", "VZ", "AMGN", "ISRG",
+    "PM", "CMCSA", "SPGI", "PFE", "UNP", "GS", "AXP", "RTX", "HON", "NEE",
+    "LOW", "PGR", "AMAT", "T", "ETN", "BKNG", "UBER", "MS", "SYK", "BLK",
+    "COP", "TJX", "C", "SCHW", "BSX", "VRTX", "MDT", "ADP", "DE", "MU",
+    "GILD", "LMT", "ADI", "MMC", "PLD", "CB", "SBUX", "REGN", "BMY", "AMT",
+    "MO", "SO", "CI", "FI", "DUK", "ELV", "SHW", "ICE", "ZTS", "CME",
+    "PANW", "EQIX", "KLAC", "TT", "MCK", "GD", "WM", "PH", "SNPS", "CDNS",
+    "APH", "MSI", "AON", "CL", "ITW", "PYPL", "MMM", "USB", "EOG", "CVS",
+    "NKE", "ORLY", "FCX", "MAR", "PNC", "CTAS", "EMR", "COF", "CSX", "NOC"
+  ]
+}

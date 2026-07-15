@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Data cache (regenerable)
+data/raw/
+data/processed/
+*.parquet
+
+# Outputs (regenerable)
+outputs/charts/
+outputs/heatmaps/
+outputs/reports/
+outputs/*.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
