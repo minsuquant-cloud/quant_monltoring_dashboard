@@ -88,23 +88,35 @@ def random_benchmark(
     """무작위 n종목(B&H) 포트폴리오 n_trials개의 OOS 누적수익 분포.
 
     우리 포트폴리오가 이 분포의 상위 5%에 못 들면 선택에 엣지가 없다.
+
+    ⚡ 성능: 각 종목의 OOS B&H 일별수익률을 루프 밖에서 **한 번만** 계산해
+       (dates × symbols) 행렬로 정렬한 뒤, 매 시행은 컬럼 샘플링 + numpy 평균으로만
+       처리한다. 기존 구현은 시행마다 slice+buy_and_hold를 재계산해
+       n_trials×n_symbols배 느렸다(120종목·10포트폴리오에서 사실상 정지).
+       결과는 동일하다: 동일가중 일별수익률의 OOS 누적수익 분포.
     """
     rng = np.random.default_rng(seed)
     pool = [s for s in all_symbols if s in data]
-    n_symbols = min(n_symbols, len(pool))
-    dist = []
-    for _ in range(n_trials):
-        picks = rng.choice(pool, n_symbols, replace=False)
-        cols = []
-        for s in picks:
-            d = data[s].loc[oos_start:oos_end]
-            if not d.empty:
-                cols.append(buy_and_hold(d))
-        if not cols:
-            continue
-        pf = pd.concat(cols, axis=1).mean(axis=1)
-        dist.append(float((1 + pf).prod() - 1))
-    dist = np.array(dist)
+    # 종목별 OOS B&H 일별수익률을 한 번만 계산해 하나의 행렬로 정렬(dates × symbols).
+    series: dict[str, pd.Series] = {}
+    for s in pool:
+        d = data[s].loc[oos_start:oos_end]
+        if not d.empty:
+            series[s] = buy_and_hold(d)
+    if not series:
+        return {"distribution": np.array([]), "p95": np.nan, "median": np.nan}
+    values = pd.concat(series, axis=1).to_numpy(dtype=float)
+    n_cols = values.shape[1]
+    n_symbols = min(n_symbols, n_cols)
+    idx = np.arange(n_cols)
+    dist = np.empty(n_trials)
+    for t in range(n_trials):
+        picks = rng.choice(idx, n_symbols, replace=False)
+        sub = values[:, picks]
+        # 결측(정렬 공백)은 제외한 동일가중 평균 — pandas .mean(axis=1)와 동일 의미.
+        cnt = np.count_nonzero(~np.isnan(sub), axis=1)
+        pf = np.where(cnt > 0, np.nansum(sub, axis=1) / np.maximum(cnt, 1), 0.0)
+        dist[t] = float(np.prod(1.0 + pf) - 1.0)
     return {
         "distribution": dist,
         "p95": float(np.percentile(dist, 95)) if dist.size else np.nan,
