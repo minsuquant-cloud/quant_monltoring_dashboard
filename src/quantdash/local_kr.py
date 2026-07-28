@@ -50,6 +50,21 @@ def has(ticker: str) -> bool:
     return available() and strip_code(ticker) in _field("close").columns
 
 
+@lru_cache(maxsize=1)
+def _raw_close() -> pd.DataFrame:
+    return pd.read_parquet(ROOT / "price_close.parquet")
+
+
+def raw_close_last(ticker: str) -> float:
+    """최근 미수정 종가 — 저가주 판정용 (수정가는 과거 분할이 소급 반영돼 왜곡)."""
+    code = strip_code(ticker)
+    raw = _raw_close()
+    if code not in raw.columns:
+        return float("nan")
+    s = raw[code].dropna()
+    return float(s.iloc[-1]) if len(s) else float("nan")
+
+
 def load_ohlcv(ticker: str, start: str, end: str) -> pd.DataFrame:
     """소문자 open/high/low/close/volume — data_loader `_COLS` 계약과 동일."""
     code = strip_code(ticker)

@@ -95,6 +95,24 @@ def main() -> int:
         float(fspec.get("min_price", cfg.filter_min_price)),
         enforce_min=enforce,
     )
+    # 저가주 판정 보강: filter_universe의 min_price는 수정주가 기준이라 과거 분할이
+    # 소급 반영돼 왜곡된다. 로컬 데이터가 있는 한국 티커는 **미수정 종가**로 재판정
+    # (상폐 부검이 확정한 저가주 신호는 미수정가 기준 — quant_lab run_delisting_screen).
+    from quantdash import local_kr
+
+    min_px = float(fspec.get("min_price", cfg.filter_min_price))
+    dropped_raw = []
+    for t in list(kept):
+        if local_kr.has(t):
+            raw = local_kr.raw_close_last(t)
+            if raw == raw and raw < min_px:      # NaN 아님 & 하한 미달
+                kept.remove(t)
+                dropped_raw.append(t)
+                qreport.loc[t, ["passed", "reasons"]] = [
+                    False, f"저가주(미수정 {raw:,.0f}<{min_px:,.0f})"]
+    if dropped_raw:
+        log(f"미수정가 저가주 재판정 제외: {len(dropped_raw)}종목")
+
     qreport.to_csv(REPORTS_DIR / "quality_report.csv", encoding="utf-8-sig")
     data = {t: data[t] for t in kept}
     log(f"필터 통과: {len(kept)}종목 → outputs/reports/quality_report.csv")
