@@ -85,8 +85,14 @@ def main() -> int:
     log(f"수집 완료: {len(data)}종목")
 
     enforce = not args.limit  # limit 개발 모드에서는 100 강제 해제
+    # 유니버스 JSON의 filter 블록이 settings.toml보다 우선 (execution 블록과 같은 규칙).
+    # 예: 한국 유니버스는 min_avg_volume(주 수 기준)이 미국 기준과 달라야 한다.
+    fspec = spec.get("filter", {})
     kept, qreport = filter_universe(
-        data, cfg.filter_min_days, cfg.filter_min_avg_volume, cfg.filter_min_price,
+        data,
+        int(fspec.get("min_days", cfg.filter_min_days)),
+        float(fspec.get("min_avg_volume", cfg.filter_min_avg_volume)),
+        float(fspec.get("min_price", cfg.filter_min_price)),
         enforce_min=enforce,
     )
     qreport.to_csv(REPORTS_DIR / "quality_report.csv", encoding="utf-8-sig")

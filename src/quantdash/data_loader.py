@@ -83,6 +83,20 @@ def fetch_ohlcv(
             out[t] = synthetic_ohlcv(t, start, end, seed=synthetic_seed + i)
         return out
 
+    # 로컬 한국주식 데이터셋 우선 (상장폐지 종목 포함·네트워크 불필요).
+    # 데이터셋 없는 PC에서는 has()가 전부 False → 기존 yfinance 경로 그대로.
+    from . import local_kr
+
+    remaining: list[str] = []
+    for t in tickers:
+        if local_kr.has(t):
+            df = local_kr.load_ohlcv(t, start, end)
+            if not df.empty:
+                out[t] = df
+                continue
+        remaining.append(t)
+    tickers = remaining
+
     to_fetch: list[str] = []
     for t in tickers:
         f = _cache_path(t, start, end)
