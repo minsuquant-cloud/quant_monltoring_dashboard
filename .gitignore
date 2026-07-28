@@ -22,3 +22,6 @@ outputs/*.log
 Thumbs.db
 .vscode/
 .idea/
+
+outputs/*.log
+outputs/*.log.err
